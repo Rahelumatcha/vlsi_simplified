@@ -20,7 +20,7 @@ export const Navbar = () => {
     { name: 'About', sectionId: 'about' },
     { name: 'Courses', sectionId: 'courses' },
     { name: 'Quizzes', sectionId: 'quizzes' },
-    { name: 'Contact', path: '/contact' }
+    { name: 'Contact', sectionId: 'contact' }
   ];
 
   // Track window scroll for subtle elevation and active section highlighting
@@ -29,7 +29,15 @@ export const Navbar = () => {
       setScrolled(window.scrollY > 20);
 
       if (location.pathname === '/') {
-        const sections = ['quizzes', 'courses', 'about', 'home'];
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+        if (atBottom && document.getElementById('contact')) {
+          setActiveSection('contact');
+          return;
+        }
+
+        const sections = ['contact', 'quizzes', 'courses', 'about', 'home'];
+        const triggerOffset = Math.max(160, Math.round(window.innerHeight * 0.35));
         for (const sec of sections) {
           if (sec === 'home') {
             if (window.scrollY < 300) {
@@ -40,7 +48,7 @@ export const Navbar = () => {
             const el = document.getElementById(sec);
             if (el) {
               const rect = el.getBoundingClientRect();
-              if (rect.top <= 140 && rect.bottom >= 140) {
+              if (rect.top <= triggerOffset && rect.bottom >= 140) {
                 setActiveSection(sec);
                 break;
               }
@@ -52,6 +60,7 @@ export const Navbar = () => {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location.pathname]);
@@ -202,61 +211,42 @@ export const Navbar = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
             {navLinks.map((link) => {
-              const isActive = link.path
-                ? location.pathname === link.path
-                : location.pathname === '/' && activeSection === link.sectionId;
-
-              const linkStyle = {
-                fontSize: '0.84rem',
-                fontWeight: isActive ? '700' : '600',
-                color: isActive ? '#0284c7' : '#334155',
-                padding: '4px 2px',
-                position: 'relative',
-                transition: 'color 0.2s ease',
-                textDecoration: 'none',
-                cursor: 'pointer'
-              };
-
-              const activeIndicator = isActive && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: '-2px',
-                    left: 0,
-                    right: 0,
-                    height: '2px',
-                    backgroundColor: '#0ea5e9',
-                    borderRadius: '9999px',
-                    boxShadow: '0 0 6px rgba(14, 165, 233, 0.4)'
-                  }}
-                />
-              );
-
-              if (link.path) {
-                return (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={linkStyle}
-                    className="nav-link-item"
-                  >
-                    {link.name}
-                    {activeIndicator}
-                  </Link>
-                );
-              }
+              const isActive =
+                (location.pathname === '/' && activeSection === link.sectionId) ||
+                (link.sectionId === 'contact' && location.pathname === '/contact');
 
               return (
                 <a
                   key={link.name}
-                  href={`#${link.sectionId}`}
+                  href={`/#${link.sectionId}`}
                   onClick={(e) => handleNavClick(link.sectionId, e)}
-                  style={linkStyle}
+                  style={{
+                    fontSize: '0.84rem',
+                    fontWeight: isActive ? '700' : '600',
+                    color: isActive ? '#0284c7' : '#334155',
+                    padding: '4px 2px',
+                    position: 'relative',
+                    transition: 'color 0.2s ease',
+                    textDecoration: 'none',
+                    cursor: 'pointer'
+                  }}
                   className="nav-link-item"
                 >
                   {link.name}
-                  {activeIndicator}
+                  {isActive && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: '-2px',
+                        left: 0,
+                        right: 0,
+                        height: '2px',
+                        backgroundColor: '#0ea5e9',
+                        borderRadius: '9999px',
+                        boxShadow: '0 0 6px rgba(14, 165, 233, 0.4)'
+                      }}
+                    />
+                  )}
                 </a>
               );
             })}
@@ -379,59 +369,41 @@ export const Navbar = () => {
           className="mobile-drawer"
         >
           {navLinks.map((link) => {
-            const isActive = link.path
-              ? location.pathname === link.path
-              : location.pathname === '/' && activeSection === link.sectionId;
-
-            const mobileLinkStyle = {
-              fontSize: '1rem',
-              fontWeight: isActive ? '700' : '600',
-              color: isActive ? '#0284c7' : '#1e293b',
-              backgroundColor: isActive ? '#f0f9ff' : 'transparent',
-              padding: '12px 14px',
-              borderRadius: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              textDecoration: 'none',
-              minHeight: '44px',
-              transition: 'background-color 0.15s ease'
-            };
-
-            const mobileIndicator = isActive && (
-              <span
-                style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: '#0ea5e9'
-                }}
-              />
-            );
-
-            if (link.path) {
-              return (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  style={mobileLinkStyle}
-                >
-                  <span>{link.name}</span>
-                  {mobileIndicator}
-                </Link>
-              );
-            }
+            const isActive =
+              (location.pathname === '/' && activeSection === link.sectionId) ||
+              (link.sectionId === 'contact' && location.pathname === '/contact');
 
             return (
               <a
                 key={link.name}
-                href={`#${link.sectionId}`}
+                href={`/#${link.sectionId}`}
                 onClick={(e) => handleNavClick(link.sectionId, e)}
-                style={mobileLinkStyle}
+                style={{
+                  fontSize: '1rem',
+                  fontWeight: isActive ? '700' : '600',
+                  color: isActive ? '#0284c7' : '#1e293b',
+                  backgroundColor: isActive ? '#f0f9ff' : 'transparent',
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  textDecoration: 'none',
+                  minHeight: '44px',
+                  transition: 'background-color 0.15s ease'
+                }}
               >
                 <span>{link.name}</span>
-                {mobileIndicator}
+                {isActive && (
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      backgroundColor: '#0ea5e9'
+                    }}
+                  />
+                )}
               </a>
             );
           })}

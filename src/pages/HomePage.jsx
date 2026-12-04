@@ -30,6 +30,7 @@ import { SubjectCard } from '../components/courses/SubjectCard';
 import { QuizCard } from '../components/quiz/QuizCard';
 import { SubjectQuizCard } from '../components/quiz/SubjectQuizCard';
 import { YouTubeSubscribeAnimation } from '../components/home/YouTubeSubscribeAnimation';
+import { GoogleContactForm } from '../components/common/GoogleContactForm';
 import { courseService } from '../services/courseService';
 import { quizService } from '../services/quizService';
 import { portfolioService } from '../services/portfolioService';
@@ -1171,49 +1172,9 @@ export const HomePage = () => {
               </div>
             </div>
 
-            {/* Right: Contact Page CTA */}
-            <div
-              style={{
-                backgroundColor: '#f8fcff',
-                borderRadius: '18px',
-                padding: 'clamp(24px, 4vw, 36px)',
-                border: '1.5px solid #e0f2fe',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'flex-start',
-                gap: '16px'
-              }}
-            >
-              <div
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '12px',
-                  backgroundColor: '#e0f2fe',
-                  color: '#0284c7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <Mail size={22} />
-              </div>
-              <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                Send a Direct Inquiry
-              </h3>
-              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.65, margin: 0 }}>
-                Looking for course guidance, workshop bookings, or VLSI training collaborations? Continue to our dedicated contact page and sign in with Google to message the trainer directly.
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', color: '#0369a1', fontWeight: 600 }}>
-                <ShieldCheck size={16} color="#0ea5e9" />
-                <span>Verified with Google Sign-In for spam-free delivery</span>
-              </div>
-              <Link to="/contact" style={{ textDecoration: 'none', marginTop: '6px' }}>
-                <Button variant="primary" size="md" icon={ArrowRight} iconPosition="right">
-                  Open Contact Form
-                </Button>
-              </Link>
+            {/* Right: Google Sign-In Gated Contact Form */}
+            <div style={{ position: 'relative' }}>
+              <GoogleContactForm twoColumnGrid />
             </div>
           </div>
         </ScrollReveal>
