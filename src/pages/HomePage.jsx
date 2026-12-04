@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Youtube,
@@ -18,7 +18,6 @@ import {
   Video,
   ExternalLink,
   Sparkles,
-  Send,
   Mail,
   Linkedin,
   Clock,
@@ -31,7 +30,6 @@ import { SubjectCard } from '../components/courses/SubjectCard';
 import { QuizCard } from '../components/quiz/QuizCard';
 import { SubjectQuizCard } from '../components/quiz/SubjectQuizCard';
 import { YouTubeSubscribeAnimation } from '../components/home/YouTubeSubscribeAnimation';
-import { emailService } from '../services/emailService';
 import { courseService } from '../services/courseService';
 import { quizService } from '../services/quizService';
 import { portfolioService } from '../services/portfolioService';
@@ -68,14 +66,7 @@ export const HomePage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Contact form state
-  const [contactData, setContactData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
-  const [contactSubmitted, setContactSubmitted] = useState(false);
-  const [contactSending, setContactSending] = useState(false);
-  const [contactError, setContactError] = useState('');
-  const contactFormRef = useRef(null);
-  const { showSuccess, showError } = useToast();
+  const { showSuccess } = useToast();
 
   useEffect(() => {
     const refreshHomeData = async () => {
@@ -105,53 +96,6 @@ export const HomePage = () => {
 
     refreshHomeData();
   }, []);
-
-  const handleContactSubmit = async (e) => {
-    e.preventDefault();
-
-    const name = contactData.name.trim();
-    const email = contactData.email.trim();
-    const message = contactData.message.trim();
-
-    if (!name) {
-      showError('Please enter your name.');
-      return;
-    }
-    if (!email) {
-      showError('Please enter your email address.');
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      showError('Please enter a valid email address.');
-      return;
-    }
-    if (!message) {
-      showError('Please enter your message.');
-      return;
-    }
-
-    setContactSending(true);
-    setContactError('');
-
-    try {
-      const formEl = contactFormRef.current || e.currentTarget;
-      await emailService.sendContactForm(formEl);
-      setContactSubmitted(true);
-      showSuccess('Thank you! Your message has been sent successfully.');
-      setContactData({ name: '', email: '', phone: '', subject: '', message: '' });
-    } catch (err) {
-      console.error('EmailJS submission error:', err);
-      const errorMsg =
-        err?.text ||
-        err?.message ||
-        'Failed to send message. Please try again or reach out directly on WhatsApp.';
-      setContactError(errorMsg);
-      showError(errorMsg);
-    } finally {
-      setContactSending(false);
-    }
-  };
 
   const handleScrollToCourses = () => {
     navigateToSection('courses', navigate, location);
@@ -1227,178 +1171,49 @@ export const HomePage = () => {
               </div>
             </div>
 
-            {/* Right: Contact Form */}
-            <div>
-              {contactSubmitted ? (
-                <div
-                  style={{
-                    padding: '40px 20px',
-                    textAlign: 'center',
-                    backgroundColor: '#f0f9ff',
-                    borderRadius: '16px',
-                    border: '1px solid #bae6fd'
-                  }}
-                >
-                  <CheckCircle2 size={40} color="#0ea5e9" style={{ margin: '0 auto 12px' }} />
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                    Message Sent Successfully!
-                  </h3>
-                  <p style={{ color: '#475569', fontSize: '0.9rem', marginBottom: '18px' }}>
-                    Thank you for reaching out. The trainer has received your inquiry and will respond shortly.
-                  </p>
-                  <Button variant="outline" size="sm" onClick={() => setContactSubmitted(false)}>
-                    Send Another Message
-                  </Button>
-                </div>
-              ) : (
-                <form ref={contactFormRef} onSubmit={handleContactSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  {contactError && (
-                    <div
-                      style={{
-                        padding: '10px 14px',
-                        backgroundColor: '#fef2f2',
-                        border: '1.5px solid #fecaca',
-                        borderRadius: '8px',
-                        color: '#b91c1c',
-                        fontSize: '0.85rem',
-                        lineHeight: 1.5
-                      }}
-                    >
-                      {contactError}
-                    </div>
-                  )}
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '12px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
-                        Name *
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        disabled={contactSending}
-                        value={contactData.name}
-                        onChange={(e) => setContactData({ ...contactData, name: e.target.value })}
-                        placeholder="Your Full Name"
-                        style={{
-                          width: '100%',
-                          padding: '10px 12px',
-                          borderRadius: '8px',
-                          border: '1.5px solid #cbd5e1',
-                          outline: 'none',
-                          backgroundColor: contactSending ? '#f8fafc' : '#ffffff'
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
-                        Email Address *
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        disabled={contactSending}
-                        value={contactData.email}
-                        onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
-                        placeholder="name@domain.com"
-                        style={{
-                          width: '100%',
-                          padding: '10px 12px',
-                          borderRadius: '8px',
-                          border: '1.5px solid #cbd5e1',
-                          outline: 'none',
-                          backgroundColor: contactSending ? '#f8fafc' : '#ffffff'
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '12px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
-                        Phone Number (Optional)
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        disabled={contactSending}
-                        value={contactData.phone}
-                        onChange={(e) => setContactData({ ...contactData, phone: e.target.value })}
-                        placeholder="+91..."
-                        style={{
-                          width: '100%',
-                          padding: '10px 12px',
-                          borderRadius: '8px',
-                          border: '1.5px solid #cbd5e1',
-                          outline: 'none',
-                          backgroundColor: contactSending ? '#f8fafc' : '#ffffff'
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
-                        Subject
-                      </label>
-                      <input
-                        type="text"
-                        name="subject"
-                        disabled={contactSending}
-                        value={contactData.subject}
-                        onChange={(e) => setContactData({ ...contactData, subject: e.target.value })}
-                        placeholder="Course query, workshop, etc."
-                        style={{
-                          width: '100%',
-                          padding: '10px 12px',
-                          borderRadius: '8px',
-                          border: '1.5px solid #cbd5e1',
-                          outline: 'none',
-                          backgroundColor: contactSending ? '#f8fafc' : '#ffffff'
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
-                      Message *
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={4}
-                      disabled={contactSending}
-                      value={contactData.message}
-                      onChange={(e) => setContactData({ ...contactData, message: e.target.value })}
-                      placeholder="Write your question or request..."
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        border: '1.5px solid #cbd5e1',
-                        outline: 'none',
-                        resize: 'vertical',
-                        backgroundColor: contactSending ? '#f8fafc' : '#ffffff'
-                      }}
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="md"
-                    icon={Send}
-                    loading={contactSending}
-                    disabled={contactSending}
-                    style={{ alignSelf: 'flex-start' }}
-                  >
-                    {contactSending ? 'Sending Message...' : 'Send Message'}
-                  </Button>
-                </form>
-              )}
+            {/* Right: Contact Page CTA */}
+            <div
+              style={{
+                backgroundColor: '#f8fcff',
+                borderRadius: '18px',
+                padding: 'clamp(24px, 4vw, 36px)',
+                border: '1.5px solid #e0f2fe',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'flex-start',
+                gap: '16px'
+              }}
+            >
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '12px',
+                  backgroundColor: '#e0f2fe',
+                  color: '#0284c7',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Mail size={22} />
+              </div>
+              <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                Send a Direct Inquiry
+              </h3>
+              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.65, margin: 0 }}>
+                Looking for course guidance, workshop bookings, or VLSI training collaborations? Continue to our dedicated contact page and sign in with Google to message the trainer directly.
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', color: '#0369a1', fontWeight: 600 }}>
+                <ShieldCheck size={16} color="#0ea5e9" />
+                <span>Verified with Google Sign-In for spam-free delivery</span>
+              </div>
+              <Link to="/contact" style={{ textDecoration: 'none', marginTop: '6px' }}>
+                <Button variant="primary" size="md" icon={ArrowRight} iconPosition="right">
+                  Open Contact Form
+                </Button>
+              </Link>
             </div>
           </div>
         </ScrollReveal>

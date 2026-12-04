@@ -52,3 +52,6 @@ export const EMAILJS_CONFIG = {
   templateId: (import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_uswyqno').trim(),
   publicKey: (import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'MKXFPbpt61e-hrlgD').trim()
 };
+
+// Google Identity Services OAuth Client ID (configured in .env)
+export const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
